@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Conveyor Vision Sorter: Offline Bidirectional Conveyor Dynamic Fruit Sorting Simulation"
+message: "If you use this simulation or vision benchmark pipeline in your work, please cite it using the metadata below."
+type: software
+authors:
+  - alias: XiaoMa-77
+    family-names: Xiaoma
+repository-code: "https://github.com/XiaoMa-77/conveyor-vision-sorter"
+url: "https://github.com/XiaoMa-77/conveyor-vision-sorter"
+license: MIT
+version: "0.5.0"
+date-released: "2026-12-13"
+keywords:
+  - robotics
+  - conveyor-sorting
+  - dynamic-interception
+  - mujoco
+  - computer-vision
+  - simulation

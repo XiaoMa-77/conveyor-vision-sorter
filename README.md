@@ -1,5 +1,12 @@
 # Conveyor Vision Sorter
 
+[![Offline Tests](https://github.com/XiaoMa-77/conveyor-vision-sorter/actions/workflows/tests.yml/badge.svg)](https://github.com/XiaoMa-77/conveyor-vision-sorter/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/XiaoMa-77/conveyor-vision-sorter)](https://github.com/XiaoMa-77/conveyor-vision-sorter/releases)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[中文](README.md) · [English](README_EN.md) · [Design](DESIGN.md) · [Changelog](CHANGELOG.md)
+
 **面向双向传送带的 Python 动态水果分拣仿真与完整动画演示。**
 
 Conveyor Vision Sorter demonstrates moving-target tracking, predictive interception, infrared-triggered conveyor reversal, and class-specific robotic pick-and-place in a fully offline scene.
