@@ -1,0 +1,1870 @@
+{
+  "mujoco": "3.17.0",
+  "model": "FR5 proxy",
+  "calibrated": false,
+  "vision": "640x360 sparse pinhole rays at 8px stride, flat colors and sphere fit",
+  "timestep_s": 0.001,
+  "control_period_s": 0.008,
+  "cases": [
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 25.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.22,
+      "peak_joint_rad_s": 1.119,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        11.9115,
+        12.0737
+      ],
+      "peak_command_gap_mm": 15.26,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 25.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.23,
+      "peak_joint_rad_s": 1.001,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.209,
+      "lift_pad_forces_n": [
+        11.9173,
+        12.068
+      ],
+      "peak_command_gap_mm": 14.93,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 25.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.408,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.23,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 25.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.348,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.23,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 25.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.473,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 25.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.48,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9518,
+      "speed_mm_s": 25.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.487,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9519,
+      "speed_mm_s": 25.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 161.29,
+      "peak_joint_rad_s": 0.487,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        11.9115,
+        12.0737
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 25.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.22,
+      "peak_joint_rad_s": 1.119,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        11.9115,
+        12.0737
+      ],
+      "peak_command_gap_mm": 15.26,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.8113,
+      "speed_mm_s": 25.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.22,
+      "peak_joint_rad_s": 1.119,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        11.9115,
+        12.0737
+      ],
+      "peak_command_gap_mm": 15.26,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 25.0,
+      "seconds": 44.26,
+      "transitions": [
+        [
+          0,
+          18.27,
+          310.97
+        ],
+        [
+          -1,
+          18.57,
+          311.18
+        ],
+        [
+          0,
+          43.46,
+          -310.87
+        ],
+        [
+          1,
+          43.76,
+          -311.07
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9491,
+      "speed_mm_s": 25.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.487,
+      "fruit_travel_mm": 16.92,
+      "close_gap_mm": 6.2,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.88,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 40.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.2,
+      "peak_joint_rad_s": 1.073,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.0739
+      ],
+      "peak_command_gap_mm": 14.73,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 40.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.22,
+      "peak_joint_rad_s": 0.958,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.211,
+      "lift_pad_forces_n": [
+        11.9161,
+        12.0691
+      ],
+      "peak_command_gap_mm": 14.42,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 40.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.409,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.02,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 40.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.336,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.02,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 40.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.474,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 40.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.481,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9447,
+      "speed_mm_s": 40.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.489,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9443,
+      "speed_mm_s": 40.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 161.28,
+      "peak_joint_rad_s": 0.489,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.0739
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 40.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.2,
+      "peak_joint_rad_s": 1.073,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.0739
+      ],
+      "peak_command_gap_mm": 14.73,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.814,
+      "speed_mm_s": 40.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.2,
+      "peak_joint_rad_s": 1.073,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.0739
+      ],
+      "peak_command_gap_mm": 14.73,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 40.0,
+      "seconds": 28.16,
+      "transitions": [
+        [
+          0,
+          11.45,
+          311.76
+        ],
+        [
+          -1,
+          11.75,
+          312.16
+        ],
+        [
+          0,
+          27.35,
+          -311.44
+        ],
+        [
+          1,
+          27.66,
+          -311.84
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9421,
+      "speed_mm_s": 40.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.489,
+      "fruit_travel_mm": 27.07,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.9,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 50.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.18,
+      "peak_joint_rad_s": 1.043,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.38,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 50.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.26,
+      "peak_joint_rad_s": 0.93,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.214,
+      "lift_pad_forces_n": [
+        11.9154,
+        12.0698
+      ],
+      "peak_command_gap_mm": 14.08,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 50.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.409,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.87,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 50.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.328,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.87,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 50.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.475,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 50.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.481,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9404,
+      "speed_mm_s": 50.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.49,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9398,
+      "speed_mm_s": 50.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 161.28,
+      "peak_joint_rad_s": 0.49,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 50.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.18,
+      "peak_joint_rad_s": 1.043,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.38,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.8157,
+      "speed_mm_s": 50.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.18,
+      "peak_joint_rad_s": 1.043,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.38,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 50.0,
+      "seconds": 22.8,
+      "transitions": [
+        [
+          0,
+          9.18,
+          312.44
+        ],
+        [
+          -1,
+          9.48,
+          313.03
+        ],
+        [
+          0,
+          22.0,
+          -312.37
+        ],
+        [
+          1,
+          22.3,
+          -312.97
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9377,
+      "speed_mm_s": 50.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.49,
+      "fruit_travel_mm": 33.84,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.91,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 60.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.21,
+      "peak_joint_rad_s": 1.014,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.04,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 60.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.34,
+      "peak_joint_rad_s": 0.902,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.218,
+      "lift_pad_forces_n": [
+        11.9148,
+        12.0705
+      ],
+      "peak_command_gap_mm": 13.76,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 60.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.41,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.73,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 60.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.32,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.73,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 60.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.475,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 60.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.482,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9364,
+      "speed_mm_s": 60.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.491,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9354,
+      "speed_mm_s": 60.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 161.35,
+      "peak_joint_rad_s": 0.491,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 6.84,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 60.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.21,
+      "peak_joint_rad_s": 1.014,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.04,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.8172,
+      "speed_mm_s": 60.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.21,
+      "peak_joint_rad_s": 1.014,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        11.9113,
+        12.074
+      ],
+      "peak_command_gap_mm": 14.04,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 60.0,
+      "seconds": 19.19,
+      "transitions": [
+        [
+          0,
+          7.65,
+          312.12
+        ],
+        [
+          -1,
+          7.95,
+          312.95
+        ],
+        [
+          0,
+          18.39,
+          -312.63
+        ],
+        [
+          1,
+          18.69,
+          -313.45
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9337,
+      "speed_mm_s": 60.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.491,
+      "fruit_travel_mm": 40.6,
+      "close_gap_mm": 6.196,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.92,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 75.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.31,
+      "peak_joint_rad_s": 0.972,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9114,
+        12.0738
+      ],
+      "peak_command_gap_mm": 13.54,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 75.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.47,
+      "peak_joint_rad_s": 0.862,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.225,
+      "lift_pad_forces_n": [
+        11.914,
+        12.0713
+      ],
+      "peak_command_gap_mm": 13.29,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 75.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.41,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.53,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 75.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.308,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.53,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 75.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.476,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 75.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.483,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9309,
+      "speed_mm_s": 75.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.493,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.82,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9298,
+      "speed_mm_s": 75.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 161.56,
+      "peak_joint_rad_s": 0.493,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9114,
+        12.0738
+      ],
+      "peak_command_gap_mm": 6.89,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 75.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.31,
+      "peak_joint_rad_s": 0.972,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9114,
+        12.0738
+      ],
+      "peak_command_gap_mm": 13.54,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.8191,
+      "speed_mm_s": 75.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.31,
+      "peak_joint_rad_s": 0.972,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        11.9114,
+        12.0738
+      ],
+      "peak_command_gap_mm": 13.54,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 75.0,
+      "seconds": 15.61,
+      "transitions": [
+        [
+          0,
+          6.13,
+          312.39
+        ],
+        [
+          -1,
+          6.43,
+          313.63
+        ],
+        [
+          0,
+          14.8,
+          -312.87
+        ],
+        [
+          1,
+          15.11,
+          -314.12
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9282,
+      "speed_mm_s": 75.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.493,
+      "fruit_travel_mm": 50.74,
+      "close_gap_mm": 6.197,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.94,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "apple",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 100.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.54,
+      "peak_joint_rad_s": 0.908,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        11.9119,
+        12.0733
+      ],
+      "peak_command_gap_mm": 12.79,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 1,
+        "orange": 0
+      },
+      "recovery": false
+    },
+    {
+      "case": "orange",
+      "passed": true,
+      "min_limit_margin_rad": 0.6305,
+      "speed_mm_s": 100.0,
+      "outcome": "sorted",
+      "seconds": 10.558,
+      "visual_hits": 68,
+      "peak_height_mm": 164.68,
+      "peak_joint_rad_s": 0.796,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.242,
+      "lift_pad_forces_n": [
+        11.9128,
+        12.0724
+      ],
+      "peak_command_gap_mm": 12.53,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 1
+      },
+      "recovery": false
+    },
+    {
+      "case": "reverse",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 100.0,
+      "outcome": "simulated reversal: no calibrated retreat",
+      "seconds": 1.814,
+      "visual_hits": 41,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.411,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.2,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 100.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.782,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.289,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 5.2,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "camera_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 100.0,
+      "outcome": "reserved target lost, replaced, or stale",
+      "seconds": 1.902,
+      "visual_hits": 40,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.477,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.84,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "belt_loss",
+      "passed": true,
+      "min_limit_margin_rad": 0.9709,
+      "speed_mm_s": 100.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 1.974,
+      "visual_hits": 45,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.484,
+      "fruit_travel_mm": 0.0,
+      "close_gap_mm": null,
+      "lift_pad_forces_n": null,
+      "peak_command_gap_mm": 6.84,
+      "unexpected_contacts": [],
+      "jaw_commands": [],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_grip",
+      "passed": true,
+      "min_limit_margin_rad": 0.9233,
+      "speed_mm_s": 100.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.495,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.85,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "held_estop",
+      "passed": true,
+      "min_limit_margin_rad": 0.9224,
+      "speed_mm_s": 100.0,
+      "outcome": "belt stopped, faulted, or telemetry stale",
+      "seconds": 3.686,
+      "visual_hits": 68,
+      "peak_height_mm": 162.0,
+      "peak_joint_rad_s": 0.495,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        11.9119,
+        12.0733
+      ],
+      "peak_command_gap_mm": 6.98,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "no_release",
+      "passed": true,
+      "min_limit_margin_rad": 0.6304,
+      "speed_mm_s": 100.0,
+      "outcome": "physical release not confirmed",
+      "seconds": 7.35,
+      "visual_hits": 68,
+      "peak_height_mm": 164.54,
+      "peak_joint_rad_s": 0.908,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        11.9119,
+        12.0733
+      ],
+      "peak_command_gap_mm": 12.79,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true,
+        false
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "grip_fault",
+      "passed": true,
+      "min_limit_margin_rad": 0.8213,
+      "speed_mm_s": 100.0,
+      "outcome": "grip lost in transfer",
+      "seconds": 5.278,
+      "visual_hits": 68,
+      "peak_height_mm": 164.54,
+      "peak_joint_rad_s": 0.908,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        11.9119,
+        12.0733
+      ],
+      "peak_command_gap_mm": 12.79,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    },
+    {
+      "case": "round_trip",
+      "passed": true,
+      "speed_mm_s": 100.0,
+      "seconds": 12.05,
+      "transitions": [
+        [
+          0,
+          4.62,
+          313.69
+        ],
+        [
+          -1,
+          4.92,
+          315.86
+        ],
+        [
+          0,
+          11.25,
+          -314.97
+        ],
+        [
+          1,
+          11.55,
+          -317.14
+        ]
+      ],
+      "unexpected_contacts": [],
+      "outcome": "stopped"
+    },
+    {
+      "case": "zero_friction",
+      "passed": true,
+      "min_limit_margin_rad": 0.9206,
+      "speed_mm_s": 100.0,
+      "outcome": "physical grasp confirmation failed or unavailable",
+      "seconds": 3.678,
+      "visual_hits": 68,
+      "peak_height_mm": 33.0,
+      "peak_joint_rad_s": 0.495,
+      "fruit_travel_mm": 67.57,
+      "close_gap_mm": 6.204,
+      "lift_pad_forces_n": [
+        0.0,
+        0.0
+      ],
+      "peak_command_gap_mm": 6.99,
+      "unexpected_contacts": [],
+      "jaw_commands": [
+        true
+      ],
+      "counts": {
+        "apple": 0,
+        "orange": 0
+      },
+      "recovery": true
+    }
+  ]
+}

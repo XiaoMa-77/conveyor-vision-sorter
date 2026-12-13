@@ -4,9 +4,35 @@
 
 Conveyor Vision Sorter demonstrates moving-target tracking, predictive interception, infrared-triggered conveyor reversal, and class-specific robotic pick-and-place in a fully offline scene.
 
-项目模拟苹果、橙子及杂物在小型传送带上持续运动：物体遮挡两端红外后，传送带自动反向；机械臂覆盖传送带整段长度，跟踪运动中的水果，完成抓取、抬升、分类放置和复位。界面同步展示目标轨迹、预测抓取点、传感器状态、任务阶段与分拣统计。
+**v0.5.0 · 支持离线接触仿真与只读检查，尚未完成真机动态分拣验收。**
 
-**版本：0.3.0 · 离线仿真可运行 · 真机接口处于预留与模拟测试阶段。** 默认启动入口仅运行离线场景。
+## FR5 接触仿真
+
+![MuJoCo 中双指夹持苹果并抬离传送带](docs/fr5-simulation.png)
+
+[物理仿真视频](docs/fr5-contact.mp4) · [72 个场景的逐项结果](docs/mujoco-report.json) · [模型假设和现场核对表](docs/station.md)
+
+在仓库根目录用 Python 3.12 运行以下命令。第一条安装依赖，第二条只跑一次正向动态抓取，第三条导出正向和反向抓取视频。
+
+```powershell
+python -m pip install -e ".[animation,physics]"
+python -m sorting.mujoco_sim --case apple --speed 50
+python -m sorting.render_mujoco
+```
+
+腕部相机用稀疏射线观测可见表面。跟踪器估计运动，执行器驱动六轴模型和两根滑动夹指。只有双指接触、完成抬升、落入对应箱并稳定、机械臂复位后，程序才记录一次成功。将指垫摩擦设为零后，六档带速下的物体都留在带面，成功计数均为零。
+
+| 验证内容 | 结果 | 验收条件 |
+|---|---:|---|
+| 正向苹果、反向橙子 | 12/12 | 已入箱且复位 |
+| 平底物体触发两端红外 | 6/6 | 两次换向均经过断开间隔，最终停带 |
+| 九种故障或异常条件 | 54/54 | 中止任务，未误计成功，等待恢复 |
+
+这些结果来自单物体、简化工位和指定的仿真材料。多目标调度使用下面的二维演示单独验证。
+
+## 二维交互演示
+
+运行 `python main.py` 可查看苹果、橙子和杂物的跟踪轨迹、预测抓取点、红外状态、任务阶段与分拣统计。这里假设机械臂覆盖整段传送带。
 
 ![动态传送带分拣场景](outputs/tracking.png)
 
@@ -14,6 +40,8 @@ Conveyor Vision Sorter demonstrates moving-target tracking, predictive intercept
 
 ## 目录
 
+- [FR5 接触仿真](#fr5-接触仿真)
+- [二维交互演示](#二维交互演示)
 - [功能与交付状态](#功能与交付状态)
 - [演示结果](#演示结果)
 - [环境与安装](#环境与安装)
@@ -263,6 +291,7 @@ Copy-Item -LiteralPath config.example.json -Destination config.json
 |---|---|
 | `robot` | 主机、HTTP 服务、内部控制器地址、SDK 路径、工具号与用户坐标号 |
 | `conveyor` | TCP 地址、端口、GPIO 配置及互锁/消抖/心跳参数 |
+| `gripper` | 夹爪型号、开口、负载、工具变换和反馈验证 |
 | `vision` | 模型路径、相机内外参、安装方式和 RGB-D 时间条件 |
 | `calibration` | 分类箱位、待机位、抓取偏移、工作空间、夹爪时间与验证标记 |
 
@@ -283,6 +312,11 @@ conveyor-vision-sorter/
 ├── sorting/
 │   ├── __init__.py
 │   ├── animation.py
+│   ├── mujoco_sim.py               # 六轴动力学与接触验收
+│   ├── fr5.xml                      # 简化工位和工具
+│   ├── render_mujoco.py
+│   ├── preflight.py                 # 离线标定清单
+│   ├── commissioning.py             # 历史记录回放和只读检查
 │   ├── simulation.py
 │   ├── belt.py
 │   ├── tracking.py
@@ -317,7 +351,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q sorting tests main.py
 ```
 
-当前包含 **71 项测试**（其中 12 项在仅安装基础依赖时按条件跳过），其中一项遍历 **200 组参数场景**，覆盖：
+当前包含 **97 项测试**。安装 `animation` 和 `physics` 可运行完整套件，缺少可选依赖时会跳过相应测试。
 
 - 红外消抖、迎面端点换向、正反输出互锁、停止后反向启动互锁，以及目的端遮挡时禁止启动。
 - 普通停止、急停保持、双端遮挡、长时间遮挡和心跳丢失。
@@ -459,17 +493,9 @@ yolo val task=detect model=models/fruit.onnx data=datasets/conveyor_fruits/fruit
 
 ## 真机接入计划与当前限制
 
-当前类别由场景生成器提供，带噪声与延迟的合成检测驱动跟踪；真实水果模型尚未运行验证。机械臂为动作可视化模型，仿真不求解真实六轴逆运动学、碰撞、传送带惯性、果实滚动或夹持力。
+先执行 `python -m sorting.preflight --config config.example.json`。示例保留缺失值，预期退出码为 `2`。这一命令只列出配置问题，不连接设备。历史板端记录和只读服务的检查方法见[现场核对表](docs/station.md)。
 
-后续真机阶段按以下顺序开展：
-
-1. 对接已有 Python 传送带和机械臂 demo，核对协议、反馈、停止与异常恢复。
-2. 接入实际相机与水果识别，完成 RGB-D 对齐、坐标单位和手眼标定。
-3. 测定全段可达范围、抓取姿态、箱位与安全接近/抬升路径。
-4. 验证动态控制接口、周期、图像及通信延迟、夹爪闭合时间。
-5. 从低速单目标联调扩展到多目标、换向、抓空、掉落和断线恢复。
-
-已有 HTTP 点位接口用于兼容静态动作；动态伺服框架调用匹配设备的 Python SDK。腕部相机需使用图像采集时刻的机械臂位姿与手眼变换；当前静态 `Projector` 适用于固定相机。
+腕部视觉通过 `WristProjector` 组合曝光时刻的法兰位姿与手眼变换。固定相机使用 `Projector`。尚缺本站实测标定、与曝光同步的法兰位姿来源、真机模型验证、夹持与落箱反馈接线、经过现场确认的运动及恢复路径。仓库没有一键启动整站运动的入口。
 
 设备接入等待后续实机测试安排。默认离线入口和自动化测试不会启动 GPIO 服务、连接控制器或发送夹爪指令。
 

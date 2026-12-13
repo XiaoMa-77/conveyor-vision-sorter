@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from sorting.devices import ConveyorClient
+from sorting.devices import ConveyorClient, DeviceError
 from sorting.gpio_server import serve
 from sorting.servo import CycleConfig, DynamicPickCycle, PickCancelled, Snapshot
 from sorting.tracking import Track
@@ -71,7 +71,7 @@ class ServoCycleTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(self.jaw.call_args_list[0].args, (True,))
         self.assertEqual(self.jaw.call_args_list[1].args, (False,))
-        self.grip.assert_called_once()
+        self.assertEqual(self.grip.call_count, 2)
         self.release.assert_called_once()
         self.arm.servo_end.assert_called_once()
         self.arm.stop.assert_not_called()
@@ -84,6 +84,27 @@ class ServoCycleTests(unittest.TestCase):
         self.arm.stop.assert_called_once()
         self.jaw.assert_not_called()
 
+    def test_expired_jaw_job_cannot_close_after_stop(self):
+        class Queued(ImmediateExecutor):
+            def submit(self, function, *args):
+                self.job = lambda: function(*args)
+                return Future()
+        pool = Queued()
+        self.cycle.pool = pool
+        with self.assertRaises(PickCancelled):
+            self.run_cycle()
+        with self.assertRaises(PickCancelled):
+            pool.job()
+        self.jaw.assert_not_called()
+
+    def test_delayed_success_cannot_count_after_fault(self):
+        def end():
+            self.reverse_at = -1
+            self.cycle.snapshot = lambda: Snapshot(3, "estop", self.clock.now, None)
+        self.arm.servo_end.side_effect = end
+        with self.assertRaises(PickCancelled):
+            self.run_cycle()
+
     def test_unconfirmed_grip_never_releases_over_a_box(self):
         self.grip.return_value = False
         with self.assertRaises(PickCancelled):
@@ -93,7 +114,27 @@ class ServoCycleTests(unittest.TestCase):
         self.assertEqual(self.jaw.call_args.args, (True,))
         self.assertTrue(self.cycle.carrying)
 
+    def test_invalid_return_path_fails_before_start(self):
+        self.waypoints[-1][0] = 1100
+        with self.assertRaises((ValueError, PickCancelled)):
+            self.run_cycle()
+        self.arm.servo_start.assert_not_called()
+        self.jaw.assert_not_called()
+
+    def test_equivalent_angles_do_not_interpolate_a_full_turn(self):
+        self.waypoints[0][3] = 360.0
+        self.run_cycle()
+        self.assertTrue(all(abs(call.args[0][3]) < 0.1 for call in self.arm.servo.call_args_list))
+
+    def test_nonboolean_grasp_response_is_not_confirmation(self):
+        self.grip.return_value = {"success": False}
+        with self.assertRaises(PickCancelled):
+            self.run_cycle()
+        self.assertEqual(self.jaw.call_count, 1)
+
     def test_step_limit_stops_before_excessive_setpoint(self):
+        # Leave the fixed route feasible so this exercises the live step guard.
+        self.waypoints[1] = self.waypoints[0].copy()
         self.cycle.cfg = replace(self.config, max_tcp_speed_mm_s=0.01)
         with self.assertRaises(PickCancelled):
             self.run_cycle()
@@ -165,6 +206,9 @@ class NetworkIntegrationTests(unittest.TestCase):
                 state = client.request("status")
                 self.assertEqual(state["mode"], "stopped")
                 self.assertEqual(state["reason"], "controller heartbeat lost")
+                with self.assertRaisesRegex(DeviceError, "expired lease"):
+                    client.request("start", direction=-1)
+                self.assertEqual(client.request("status")["direction"], 0)
         finally:
             stop.set()
             thread.join(timeout=2)

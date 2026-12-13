@@ -75,8 +75,11 @@ class Tracker:
                 continue
             track, detection = self.tracks[key], detections[index]
             dt = stamp - track.stamp
-            if dt > 0:
-                weight = 1.0 if track.hits == 0 else 0.45
+            if track.hits == 0:
+                # A displacement spanning a reversal or a missed frame is not a velocity.
+                track.vx = track.vy = 0.0
+            elif dt > 0:
+                weight = 0.45
                 track.vx = (1 - weight) * track.vx + weight * (detection.x - track.x) / dt
                 track.vy = (1 - weight) * track.vy + weight * (detection.y - track.y) / dt
             track.x, track.y = detection.x, detection.y
@@ -117,7 +120,7 @@ class InterceptPlanner:
         self.max_age, self.min_hits = max_age, min_hits
 
     def eligible(self, track: Track, now: float) -> bool:
-        return (track.label in ("apple", "orange") and track.confidence >= 0.7
+        return (track.label in ("apple", "orange") and 0.7 <= track.confidence <= 1
                 and track.hits >= self.min_hits
                 and 0 <= now-track.stamp <= self.max_age)
 
@@ -150,11 +153,13 @@ class InterceptPlanner:
             x, y = track.predict(now + travel)
             if not (self.xmin <= x <= self.xmax and self.ymin <= y <= self.ymax):
                 continue
-            # Earliest exit from the reachable interval gets priority.
-            current_x, _ = track.predict(now)
-            deadline = ((self.xmax - current_x) / track.vx if track.vx > 0.1
-                        else (self.xmin - current_x) / track.vx if track.vx < -0.1
-                        else math.inf)
+            # Either axis may be parallel to the belt in the robot base frame.
+            current_x, current_y = track.predict(now)
+            deadline = math.inf
+            for value, speed, lo, hi in ((current_x, track.vx, self.xmin, self.xmax),
+                                         (current_y, track.vy, self.ymin, self.ymax)):
+                if abs(speed) > 0.1:
+                    deadline = min(deadline, ((hi if speed > 0 else lo) - value) / speed)
             if deadline <= travel:
                 continue
             plan = PickPlan(track.id, track.label, x, y, now + travel, epoch, track.z)

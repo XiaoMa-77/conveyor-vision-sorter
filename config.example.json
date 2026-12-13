@@ -7,7 +7,8 @@
     "python_sdk_path": "path/to/official_python_sdk/linux",
     "servo_period_s": 0.008,
     "tool_number": null,
-    "user_number": null
+    "user_number": null,
+    "model": "FR5"
   },
   "conveyor": {
     "host": "CONVEYOR_HOST",
@@ -15,16 +16,36 @@
     "pin_profile": "must_confirm",
     "reverse_dead_time_s": 0.3,
     "debounce_s": 0.03,
-    "heartbeat_timeout_s": 0.6
+    "heartbeat_timeout_s": 0.6,
+    "controller": "raspberry_pi_gpio",
+    "endpoint_inputs": "dual_active_low",
+    "wiring_verified": false,
+    "standstill_verified": false,
+    "length_mm": null,
+    "width_mm": null,
+    "ir_spacing_mm": null,
+    "measured_speed_mm_s": null,
+    "T_base_belt": null,
+    "bridge_url": null
   },
   "vision": {
     "weights": "models/fruit.pt",
     "camera_matrix": null,
     "T_base_camera": null,
-    "camera_mount": "must_confirm_fixed_or_wrist",
+    "T_flange_camera": null,
+    "max_pose_skew_s": null,
+    "camera_mount": "wrist",
     "rgb_depth_registered": false,
     "max_rgb_depth_skew_s": 0.03,
-    "max_frame_age_s": 0.15
+    "max_frame_age_s": 0.15,
+    "camera_model": "Orbbec DaBai DCW",
+    "resolution_px": [
+      640,
+      360
+    ],
+    "identity_verified": false,
+    "clock_sync_verified": false,
+    "depth_unit": null
   },
   "calibration": {
     "validated": false,
@@ -34,6 +55,17 @@
     "grasp_tcp_offset_mm": null,
     "belt_workspace_mm": null,
     "gripper_close_s": null,
-    "controller_watchdog_verified": false
+    "controller_watchdog_verified": false,
+    "recovery_verified": false,
+    "route_verified": false
+  },
+  "gripper": {
+    "brand": "JODELL",
+    "type": "parallel",
+    "model": null,
+    "T_flange_tcp": null,
+    "opening_mm": null,
+    "payload_kg": null,
+    "feedback_verified": false
   }
 }

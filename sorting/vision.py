@@ -6,6 +6,7 @@ time-synchronized ROS RGB-D in memory to eliminate disk/base64 latency.
 
 import argparse
 import base64
+import math
 from dataclasses import dataclass
 import time
 
@@ -23,9 +24,14 @@ class RGBDFrame:
 
 class HTTPImageSource:
     def __init__(self, robot: RobotHTTP, *, max_age: float = 0.15,
-                 max_skew: float = 0.03):
+                 max_skew: float = 0.03, depth_unit: str = "m"):
+        if depth_unit not in ("m", "mm"):
+            raise ValueError("depth unit must be m or mm")
+        self.depth_unit = depth_unit
+        if not (math.isfinite(max_age) and max_age > 0 and math.isfinite(max_skew) and max_skew >= 0):
+            raise ValueError("invalid RGB-D timing limits")
         self.robot, self.max_age, self.max_skew = robot, max_age, max_skew
-        self.last_stamp = -1.0
+        self.last_stamp = self.last_depth_stamp = -1.0
 
     def read(self) -> RGBDFrame | None:
         import cv2
@@ -34,10 +40,13 @@ class HTTPImageSource:
         data = self.robot.request("/ros/image/get?include_color=true&include_depth=true")
         after = time.monotonic()
         color, depth = data["images"]["color"], data["images"]["depth"]
-        if not color.get("available") or not depth.get("available"):
+        if color.get("available") is not True or depth.get("available") is not True:
             raise DeviceError("paired RGB-D unavailable")
         cs, ds = color["last_timestamp"], depth["last_timestamp"]
-        if cs <= self.last_stamp:
+        if not all(type(v) in (int, float) and math.isfinite(v)
+                   for v in (cs, ds, data["timestamp"])):
+            raise DeviceError("invalid RGB-D timestamps")
+        if cs <= self.last_stamp or ds <= self.last_depth_stamp:
             return None
         if abs(cs - ds) > self.max_skew:
             raise DeviceError("RGB/depth timestamps too far apart")
@@ -45,14 +54,16 @@ class HTTPImageSource:
         # /use_sim_time or camera device time requires an explicit clock mapping.
         server_age = data["timestamp"] - min(cs, ds)
         upper_age = server_age + (after - before)
-        if server_age < -0.01 or upper_age > self.max_age:
+        if data["timestamp"] - max(cs, ds) < -0.01 or upper_age > self.max_age:
             raise DeviceError("stale RGB-D or incompatible source clock")
         image = cv2.imdecode(np.frombuffer(base64.b64decode(color["base64_data"]),
                                           dtype=np.uint8), cv2.IMREAD_COLOR)
         depth_m = np.asarray(depth["data"], dtype=np.float32)
         if image is None or depth_m.ndim != 2:
             raise DeviceError("invalid RGB-D payload")
-        self.last_stamp = cs
+        if self.depth_unit == "mm":
+            depth_m *= 0.001
+        self.last_stamp, self.last_depth_stamp = cs, ds
         # Conservative local capture time: account for the full request roundtrip.
         return RGBDFrame(image, depth_m, after - max(0.0, upper_age), cs)
 
@@ -87,23 +98,29 @@ class Projector:
 
     def __init__(self, camera_matrix, T_base_camera, *, registered: bool):
         import numpy as np
-        if not registered:
+        if registered is not True:
             raise ValueError("RGB/depth registration must be verified")
-        self.K = np.asarray(camera_matrix, dtype=float)
-        self.T = np.asarray(T_base_camera, dtype=float)
+        self.K = np.array(camera_matrix, dtype=float, copy=True)
+        self.T = np.array(T_base_camera, dtype=float, copy=True)
         if (self.K.shape != (3, 3) or self.T.shape != (4, 4)
                 or not np.isfinite(self.K).all() or not np.isfinite(self.T).all()
                 or self.K[0, 0] <= 0 or self.K[1, 1] <= 0
+                or not np.allclose(self.K[2], [0, 0, 1])
+                or not np.allclose([self.K[0, 1], self.K[1, 0]], [0, 0])
                 or not np.allclose(self.T[3], [0, 0, 0, 1])):
             raise ValueError("invalid camera matrix or rigid transform")
         if not (np.allclose(self.T[:3, :3].T @ self.T[:3, :3], np.eye(3), atol=1e-4)
                 and np.isclose(np.linalg.det(self.T[:3, :3]), 1.0, atol=1e-4)):
             raise ValueError("camera transform must be a proper rigid transform")
 
+    def _base_camera(self, frame):
+        return self.T
+
     def project(self, frame: RGBDFrame, pixels: list[dict]) -> list[Detection]:
         import numpy as np
         if frame.color.shape[:2] != frame.depth_m.shape:
             raise DeviceError("registered RGB/depth resolution mismatch")
+        transform = self._base_camera(frame)
         height, width = frame.depth_m.shape
         output = []
         for item in pixels:
@@ -115,11 +132,43 @@ class Projector:
             if valid.size < 8:
                 continue
             z = float(np.median(valid)) * 1000.0
-            point = self.T @ np.array([(u-self.K[0, 2])*z/self.K[0, 0],
+            point = transform @ np.array([(u-self.K[0, 2])*z/self.K[0, 0],
                                       (v-self.K[1, 2])*z/self.K[1, 1], z, 1])
             output.append(Detection(item["label"], float(point[0]), float(point[1]),
                                     frame.stamp, item["confidence"], float(point[2])))
         return output
+
+
+@dataclass(frozen=True)
+class WristPose:
+    # Timestamp on the camera SOURCE clock, never the HTTP receive time.
+    source_stamp: float
+    T_base_flange: object
+
+
+class WristProjector(Projector):
+    """Eye-in-hand projection. Caller supplies synchronized flange poses in mm."""
+
+    def __init__(self, camera_matrix, T_flange_camera, pose_at, *,
+                 registered: bool, max_pose_skew_s: float):
+        super().__init__(camera_matrix, T_flange_camera, registered=registered)
+        if not callable(pose_at) or not 0 <= max_pose_skew_s < math.inf:
+            raise ValueError("synchronized pose lookup and finite tolerance required")
+        self.pose_at = pose_at
+        self.max_pose_skew_s = max_pose_skew_s
+
+    def _base_camera(self, frame):
+        return self.transform_at(frame.source_stamp)
+
+    def transform_at(self, source_stamp):
+        if not math.isfinite(source_stamp):
+            raise DeviceError("invalid camera source time")
+        pose = self.pose_at(source_stamp)
+        if (not isinstance(pose, WristPose) or not math.isfinite(pose.source_stamp)
+                or abs(pose.source_stamp - source_stamp) > self.max_pose_skew_s):
+            raise DeviceError("no synchronized flange pose at exposure")
+        base_flange = Projector(self.K, pose.T_base_flange, registered=True).T
+        return base_flange @ self.T
 
 
 def main() -> None:
@@ -130,7 +179,7 @@ def main() -> None:
     robot = RobotHTTP(cfg["robot"]["http_url"])
     vc = cfg["vision"]
     source = HTTPImageSource(robot, max_age=vc["max_frame_age_s"],
-                             max_skew=vc["max_rgb_depth_skew_s"])
+                             max_skew=vc["max_rgb_depth_skew_s"], depth_unit=vc["depth_unit"])
     detector = FruitDetector(vc["weights"])
     import cv2
     try:

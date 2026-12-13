@@ -7,11 +7,12 @@ waits for a sensor or a motor operation. Run only on the conveyor Raspberry Pi.
 import argparse
 from dataclasses import dataclass, field
 import json
+import math
 import selectors
 import socket
 import time
 
-from .belt import BeltController, Mode
+from .belt import BeltController
 
 
 PIN_PROFILES = {
@@ -25,17 +26,20 @@ class Peer:
     sock: socket.socket
     incoming: bytes = b""
     outgoing: bytes = b""
+    expired: bool = False
     last_heartbeat: float = 0.0
     last_id: int = 0
     cache: dict[int, bytes] = field(default_factory=dict)
 
 
 def serve(bind: str, port: int, profile: str, *, dead_time: float = 0.3,
-          heartbeat_timeout: float = 0.6, gpio=None, stop_event=None, ready=None) -> None:
+          debounce: float = 0.03, heartbeat_timeout: float = 0.6, gpio=None, stop_event=None, ready=None) -> None:
+    if not math.isfinite(heartbeat_timeout) or heartbeat_timeout <= 0:
+        raise ValueError("positive finite heartbeat timeout required")
     if gpio is None:
         import RPi.GPIO as gpio
     pins = PIN_PROFILES[profile]
-    belt = BeltController(dead_time=dead_time)
+    belt = BeltController(dead_time=dead_time, debounce=debounce)
     selector = selectors.DefaultSelector()
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     peers: set[Peer] = set()
@@ -49,9 +53,9 @@ def serve(bind: str, port: int, profile: str, *, dead_time: float = 0.3,
     gpio.setup(outputs, gpio.OUT, initial=gpio.LOW)
     # Physical buttons need debounce too; estop/stop bypass it.
     from .belt import DebouncedInput
-    start_button, direction_button = DebouncedInput(0.03), DebouncedInput(0.03)
+    start_button, direction_button = DebouncedInput(debounce), DebouncedInput(debounce)
     old_start = old_direction = False
-    qualified_at = time.monotonic() + 0.1
+    qualified_at = time.monotonic() + max(0.1, debounce + 0.02)
 
     def close_peer(peer: Peer) -> None:
         nonlocal owner
@@ -81,6 +85,8 @@ def serve(bind: str, port: int, profile: str, *, dead_time: float = 0.3,
                 belt.stop("network stop")
                 owner = None
             elif action in ("start", "reset"):
+                if peer.expired:
+                    raise RuntimeError("expired lease; reconnect before commanding motion")
                 if owner is not None and owner is not peer:
                     raise RuntimeError("conveyor owned by another connection")
                 if now < qualified_at:
@@ -118,6 +124,11 @@ def serve(bind: str, port: int, profile: str, *, dead_time: float = 0.3,
             belt.tick(now, front=not gpio.input(38), rear=not gpio.input(40),
                       estop=bool(gpio.input(26)), stop=not gpio.input(pins["stop"]),
                       heartbeat_ok=owner is None or now - owner.last_heartbeat <= heartbeat_timeout)
+            if owner is not None and now - owner.last_heartbeat > heartbeat_timeout:
+                # Keep status readable, but a late packet cannot restart the drive.
+                owner.expired = True
+                owner.cache.clear()
+                owner = None
             start = start_button.update(not gpio.input(pins["start"]), now)
             direction = direction_button.update(not gpio.input(pins["direction"]), now)
             if direction and not old_direction:
@@ -198,13 +209,16 @@ def serve(bind: str, port: int, profile: str, *, dead_time: float = 0.3,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bind", default="0.0.0.0")
+    parser.add_argument("--bind", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--pin-profile", choices=PIN_PROFILES, required=True)
     parser.add_argument("--dead-time", type=float, default=0.3,
                         help="minimum off time, must be validated on the motor drive")
+    parser.add_argument("--heartbeat-timeout", type=float, default=0.6)
+    parser.add_argument("--debounce", type=float, default=0.03)
     args = parser.parse_args()
-    serve(args.bind, args.port, args.pin_profile, dead_time=args.dead_time)
+    serve(args.bind, args.port, args.pin_profile, dead_time=args.dead_time,
+          debounce=args.debounce, heartbeat_timeout=args.heartbeat_timeout)
 
 
 if __name__ == "__main__":

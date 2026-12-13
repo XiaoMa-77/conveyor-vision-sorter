@@ -29,6 +29,9 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install simulation package
         run: python -m pip install -e ".[animation]"
+      - name: Install MuJoCo for physics regression tests
+        if: matrix.python-version == '3.12'
+        run: python -m pip install -e ".[physics]"
       - name: Run offline unit and loopback integration tests
         run: python -m unittest discover -s tests -v
       - name: Run a deterministic full sorting scenario

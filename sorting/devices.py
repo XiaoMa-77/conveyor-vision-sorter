@@ -11,6 +11,15 @@ class DeviceError(RuntimeError):
     pass
 
 
+def jodell_hold_confirmed(feedback: dict) -> bool:
+    """Check one post-lift RG-format sample. Caller must ensure freshness and stage."""
+    expected = {"enabled": True, "dropped": False, "activation": 3, "fault": 0, "object_state": 2}
+    return (isinstance(feedback, dict)
+            and all(type(feedback.get(k)) is type(v) and feedback.get(k) == v
+                    for k, v in expected.items())
+            and type(feedback.get("position")) is int and 0 < feedback["position"] < 255)
+
+
 class RobotHTTP:
     """Compatibility with the supplied http_robot_gripper_image.py service.
 
@@ -24,7 +33,7 @@ class RobotHTTP:
 
     def request(self, path: str, data: dict | None = None,
                 *, timeout: float | None = None) -> dict:
-        body = None if data is None else json.dumps(data).encode()
+        body = None if data is None else json.dumps(data, allow_nan=False).encode()
         req = Request(self.base_url + path, data=body,
                       headers={"Content-Type": "application/json"})
         with urlopen(req, timeout=timeout or self.timeout) as response:
@@ -65,7 +74,9 @@ class RobotHTTP:
 
 
 def validate_pose(pose: list[float]) -> None:
-    if len(pose) != 6 or not all(math.isfinite(v) for v in pose):
+    if (not isinstance(pose, (list, tuple)) or len(pose) != 6
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                       and math.isfinite(v) for v in pose)):
         raise ValueError("pose must contain six finite mm/degree values")
 
 
@@ -88,12 +99,13 @@ class FairinoArm:
 
     @staticmethod
     def _check(code, operation: str) -> None:
-        if code != 0:
+        if type(code) is not int or code != 0:
             raise DeviceError(f"{operation} failed: {code}")
 
     def pose(self) -> list[float]:
         result = self.rpc.GetActualTCPPose()
-        if not isinstance(result, (tuple, list)) or result[0] != 0:
+        if (not isinstance(result, (tuple, list)) or len(result) != 2
+                or type(result[0]) is not int or result[0] != 0):
             raise DeviceError(f"GetActualTCPPose failed: {result}")
         pose = list(result[1])
         validate_pose(pose)
@@ -111,12 +123,12 @@ class FairinoArm:
                     "ServoCart")
 
     def servo_end(self) -> None:
-        self._check(self.rpc.ServoMoveEnd(), "ServoMoveEnd")
         self.servo_active = False
+        self._check(self.rpc.ServoMoveEnd(), "ServoMoveEnd")
 
     def stop(self) -> None:
-        self._check(self.rpc.StopMotion(), "StopMotion")
         self.servo_active = False
+        self._check(self.rpc.StopMotion(), "StopMotion")
 
 
 class ConveyorClient:

@@ -25,6 +25,21 @@ class SupervisorTests(unittest.TestCase):
             stamp = 9.88+index*0.03
             self.supervisor.update_detections([Detection("apple", 400, 150, stamp)], stamp, 1)
 
+    def test_malformed_belt_update_invalidates_recent_motion(self):
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            with self.assertRaises(ValueError):
+                self.supervisor.update_belt({"mode": "invalid", "epoch": 1})
+            self.assertEqual(self.supervisor.run_one()["status"], "waiting_for_belt")
+            self.assertFalse(self.supervisor.tracker.tracks)
+
+    def test_direction_mismatch_invalidates_motion(self):
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            with self.assertRaises(ValueError):
+                self.supervisor.update_belt({"mode": "forward", "epoch": 1, "direction": -1})
+            self.assertEqual(self.supervisor.run_one()["status"], "waiting_for_belt")
+
     def test_success_counts_only_completed_cycle(self):
         with patch("sorting.supervisor.time.monotonic", return_value=10):
             self.prepare()
@@ -59,6 +74,41 @@ class SupervisorTests(unittest.TestCase):
         self.recover.assert_called_once()
         self.stop.assert_not_called()
         self.assertEqual(self.supervisor.counts["apple"], 0)
+
+    def test_old_tracks_do_not_cross_a_belt_epoch(self):
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            self.supervisor.update_belt({"mode": "reverse", "epoch": 3}, 10)
+            self.assertEqual(self.supervisor.run_one()["status"], "waiting_for_target")
+        self.factory.assert_not_called()
+
+    def test_cycle_must_confirm_success_for_reserved_item(self):
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            self.cycle.execute.return_value = {"success": False}
+            with self.assertRaises(RuntimeError):
+                self.supervisor.run_one()
+        self.assertEqual(self.supervisor.counts["apple"], 0)
+        self.stop.assert_called_once()
+
+    def test_pose_read_failure_latches_recovery(self):
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            self.arm.pose.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                self.supervisor.run_one()
+        self.assertTrue(self.supervisor.requires_recovery)
+        self.stop.assert_called_once()
+
+    def test_epoch_change_during_pose_read_aborts_dispatch(self):
+        def changed():
+            self.supervisor.update_belt({"mode": "estop", "epoch": 2}, 10)
+            return [500, 150, 100, 0, 0, 0]
+        with patch("sorting.supervisor.time.monotonic", return_value=10):
+            self.prepare()
+            self.arm.pose.side_effect = changed
+            self.assertEqual(self.supervisor.run_one()["status"], "waiting_for_belt")
+        self.factory.assert_not_called()
 
     def test_pre_reversal_frame_is_discarded(self):
         with patch("sorting.supervisor.time.monotonic", return_value=10):

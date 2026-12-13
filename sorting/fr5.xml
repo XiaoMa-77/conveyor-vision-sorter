@@ -1,0 +1,115 @@
+<mujoco model="FR5 offline proxy">
+  <!-- Standard FR5 nominal DH dimensions in m. All inertias, contacts, tools,
+       drive gains and station geometry are illustrative, not controller data. -->
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <visual>
+    <global offwidth="1280" offheight="800"/>
+    <headlight ambient=".43 .44 .47" diffuse=".45 .46 .48" specular=".12 .12 .12"/>
+    <quality shadowsize="2048"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".42 .54 .65" rgb2=".85 .9 .94" width="512" height="512"/>
+  </asset>
+  <default>
+    <joint damping="1" armature=".025"/>
+    <geom type="capsule" size=".037" rgba=".82 .85 .88 1" friction="1 .004 .001"/>
+    <default class="finger">
+      <joint type="slide" range="0 .028" damping="4" armature=".01"/>
+      <geom type="box" size=".006 .022 .045" mass=".08" rgba=".14 .18 .21 1"
+            friction="1.4 .005 .001" condim="4" solref=".004 1"/>
+    </default>
+    <default class="bin">
+      <geom type="box" rgba=".30 .46 .58 1"/>
+    </default>
+  </default>
+  <worldbody>
+    <light directional="true" pos="-.6 -.4 1.6" dir=".15 .25 -1" diffuse=".40 .41 .42"/>
+    <geom name="floor" type="plane" size="0 0 .1" pos="0 0 -.05" rgba=".60 .65 .72 1"/>
+    <geom name="pedestal" type="cylinder" size=".082 .025" pos="0 0 -.025"/>
+    <geom name="support" type="box" pos="-.535 0 -.048" size=".108 .42 .0015" rgba=".62 .69 .73 1"/>
+    <geom name="rail1" type="box" pos="-.647 0 -.020" size=".006 .42 .023" rgba=".7 .77 .81 1"/>
+    <geom name="rail2" type="box" pos="-.423 0 -.020" size=".006 .42 .023" rgba=".7 .77 .81 1"/>
+    <geom name="sensor1" type="box" pos="-.647 .34 .014" size=".006 .010 .011" rgba=".93 .53 .04 1"/>
+    <geom name="sensor2" type="box" pos="-.647 -.34 .014" size=".006 .010 .011" rgba=".93 .53 .04 1"/>
+    <geom name="stand1" type="box" pos="-.29 .265 -.031" size=".086 .086 .019" rgba=".27 .34 .4 1"/>
+    <geom name="stand2" type="box" pos="-.29 -.265 -.031" size=".086 .086 .019" rgba=".27 .34 .4 1"/>
+    <body name="shoulder" gravcomp="1">
+      <joint name="j1" axis="0 0 1" range="-3.0543 3.0543"/>
+      <geom type="cylinder" size=".064 .008" pos="0 0 .066" rgba=".89 .35 .1 1" mass=".02"/>
+      <geom fromto="0 0 .060 0 0 .152" size=".059" mass="4.64"/>
+      <body name="upper" pos="0 0 .152" euler="1.570796327 0 0" gravcomp="1">
+        <joint name="j2" axis="0 0 1" range="-4.6251 1.4835"/>
+        <geom fromto="0 0 0 -.425 0 0" size=".05" mass="10.08"/>
+        <body name="forearm" pos="-.425 0 0" gravcomp="1">
+          <joint name="j3" axis="0 0 1" range="-2.8274 2.8274"/>
+          <geom fromto="0 0 0 -.395 0 0" mass="2.71"/>
+          <body name="wrist1" pos="-.395 0 0" gravcomp="1">
+            <joint name="j4" axis="0 0 1" range="-4.6251 1.4835"/>
+            <geom fromto="0 0 0 0 0 .102" mass="1.56"/>
+            <body name="wrist2" pos="0 0 .102" euler="1.570796327 0 0" gravcomp="1">
+              <joint name="j5" axis="0 0 1" range="-3.0543 3.0543"/>
+              <geom fromto="0 0 0 0 0 .102" mass="1.56"/>
+              <body name="wrist3" pos="0 0 .102" euler="-1.570796327 0 0" gravcomp="1">
+                <joint name="j6" axis="0 0 1" range="-3.0543 3.0543"/>
+                <geom fromto="0 0 0 0 0 .100" mass=".36"/>
+                <body name="flange" pos="0 0 .100" gravcomp="1">
+                  <geom name="housing" type="box" size=".059 .034 .050" pos="0 0 .102"
+                        mass=".62" rgba=".19 .21 .23 1"/>
+                  <geom name="bracket" type="box" pos="0 .067 .052" size=".026 .034 .005" mass=".04"/>
+                  <geom name="camera" type="box" size=".047 .014 .015" pos="0 .110 .05"
+                        mass=".1" rgba=".21 .35 .48 1"/>
+                  <site name="optical" pos="0 .110 .066" euler=".26 0 0" size=".001" rgba="0 0 0 0"/>
+                  <site name="tcp" pos="0 0 .230" size=".002"/>
+                  <geom name="jaw_guide" type="box" pos="0 0 .158" size=".062 .026 .007" mass=".05" rgba=".7 .75 .78 1"/>
+                  <body name="left" pos="-.053 0 .208" gravcomp="1" childclass="finger">
+                    <joint name="jawL" axis="1 0 0"/>
+                    <geom name="padL"/>
+                  </body>
+                  <body name="right" pos=".053 0 .208" gravcomp="1" childclass="finger">
+                    <joint name="jawR" axis="-1 0 0"/>
+                    <geom name="padR"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="belt" pos="-.535 0 -.023" gravcomp="1">
+      <joint name="feed" type="slide" axis="0 1 0" damping="0"/>
+      <geom name="surface" type="box" size=".105 .42 .023" mass="5" rgba=".20 .24 .25 1"/>
+    </body>
+    <body name="fruit" pos="-.535 -.145 .033">
+      <freejoint/>
+      <geom name="fruit" type="sphere" size=".032" mass=".105"
+            rgba=".78 .17 .09 1" condim="4" solref=".004 1"/>
+    </body>
+    <body name="apple" pos="-.290 .265 0" childclass="bin">
+      <geom rgba=".68 .25 .18 1" name="apple_base" size=".087 .087 .006" pos="0 0 -.006"/>
+      <geom size=".005 .087 .015" pos=".082 0 .015"/>
+      <geom size=".005 .087 .015" pos="-.082 0 .015"/>
+      <geom size=".077 .005 .015" pos="0 .082 .015"/>
+      <geom size=".077 .005 .015" pos="0 -.082 .015"/>
+    </body>
+    <body name="orange" pos="-.290 -.265 0" childclass="bin">
+      <geom rgba=".95 .55 .12 1" name="orange_base" size=".087 .087 .006" pos="0 0 -.006"/>
+      <geom size=".005 .087 .015" pos=".082 0 .015"/>
+      <geom size=".005 .087 .015" pos="-.082 0 .015"/>
+      <geom size=".077 .005 .015" pos="0 .082 .015"/>
+      <geom size=".077 .005 .015" pos="0 -.082 .015"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="j1" kp="6000" kv="190" forcerange="-150 150"/>
+    <position joint="j2" kp="6800" kv="220" forcerange="-150 150"/>
+    <position joint="j3" kp="4300" kv="110" forcerange="-150 150"/>
+    <position joint="j4" kp="1200" kv="23" forcerange="-28 28"/>
+    <position joint="j5" kp="1200" kv="18" forcerange="-28 28"/>
+    <position joint="j6" kp="600" kv="10" forcerange="-28 28"/>
+    <position joint="jawL" kp="1550" kv="20" forcerange="-15 15"/>
+    <position joint="jawR" kp="1550" kv="20" forcerange="-15 15"/>
+    <velocity joint="feed" kv="600" forcerange="-12 12"/>
+  </actuator>
+</mujoco>

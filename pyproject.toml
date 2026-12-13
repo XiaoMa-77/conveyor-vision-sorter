@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conveyor-vision-sorter"
-version = "0.4.0"
+version = "0.5.0"
 description = "Offline Python simulation of bidirectional conveyor fruit sorting with dynamic target interception."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,6 +17,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+physics = ["mujoco==3.17.0", "numpy>=1.24"]
 animation = ["numpy>=1.24", "imageio-ffmpeg>=0.6"]
 vision = ["numpy>=1.24", "opencv-python>=4.8", "ultralytics>=8.3",
   "onnxruntime>=1.17", "onnxslim>=0.1"]
@@ -31,6 +32,9 @@ Issues = "https://github.com/XiaoMa-77/conveyor-vision-sorter/issues"
 
 [tool.setuptools]
 packages = ["sorting"]
+
+[tool.setuptools.package-data]
+sorting = ["fr5.xml"]
 
 [tool.ruff]
 line-length = 100

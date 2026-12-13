@@ -91,6 +91,11 @@ class ImageSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(DeviceError, "too far apart"):
             self.read_with(frame_data(color_stamp=100.0, depth_stamp=99.0))
 
+    def test_nan_and_future_timestamps_fail_closed(self):
+        for ts in (float("nan"), float("inf"), 100.025):
+            with self.subTest(ts=ts), self.assertRaises(DeviceError):
+                self.read_with(frame_data(color_stamp=ts, depth_stamp=100, server_stamp=100))
+
     def test_stale_frame_is_rejected(self):
         with self.assertRaisesRegex(DeviceError, "stale RGB-D"):
             self.read_with(frame_data(color_stamp=99.0, depth_stamp=99.0,
@@ -100,6 +105,23 @@ class ImageSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(DeviceError, "incompatible source clock"):
             self.read_with(frame_data(color_stamp=100.5, depth_stamp=100.5,
                                       server_stamp=100.0))
+
+    def test_new_color_does_not_reuse_old_depth(self):
+        data = frame_data()
+        source = HTTPImageSource(Mock(request=Mock(return_value=data)))
+        self.assertIsNotNone(self.read_with(data, source=source))
+        data["images"]["color"]["last_timestamp"] += .005
+        self.assertIsNone(self.read_with(data, source=source))
+
+    def test_depth_unit_is_explicit(self):
+        with self.assertRaises(ValueError):
+            HTTPImageSource(Mock(), depth_unit=None)
+        with fake_cv2_and_numpy() as (fake_np, _):
+            source = HTTPImageSource(Mock(request=Mock(return_value=frame_data())),depth_unit="mm")
+            depth = fake_np.asarray.return_value = Mock(ndim=2)
+            depth.__imul__ = Mock(return_value=depth)
+            source.read()
+            depth.__imul__.assert_called_once_with(.001)
 
     def test_invalid_payload_is_rejected(self):
         with fake_cv2_and_numpy(depth_ndim=1), \
