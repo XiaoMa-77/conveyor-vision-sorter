@@ -1,5 +1,12 @@
 # Conveyor Vision Sorter
 
+[![Offline Tests](https://github.com/XiaoMa-77/conveyor-vision-sorter/actions/workflows/tests.yml/badge.svg)](https://github.com/XiaoMa-77/conveyor-vision-sorter/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/XiaoMa-77/conveyor-vision-sorter)](https://github.com/XiaoMa-77/conveyor-vision-sorter/releases)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[中文](README.md) · [English](README_EN.md) · [Design](DESIGN.md) · [Changelog](CHANGELOG.md)
+
 **基于视觉跟踪与法奥 FR5 机械臂的双向传送带动态分拣系统**
 
 v0.6.0 · MuJoCo 接触仿真 · 腕部 RGB-D · 树莓派双端红外 · 实机接口待现场联调
