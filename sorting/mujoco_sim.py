@@ -1,4 +1,4 @@
-"""Offline FR5 contact experiment. No robot SDK, GPIO or live camera."""
+"""Offline FR5 station. V6 requires python scripts/prepare_fr5.py. Use --arm proxy without assets."""
 
 import argparse
 from collections import deque
@@ -11,9 +11,13 @@ import mujoco as mj
 import numpy as np
 
 from .belt import BeltController
+from .fr5_contact import normal_forces
+from .fr5_ik import CartesianIK
+from .station_scene import station_model
 from .servo import CycleConfig, DynamicPickCycle, PickCancelled
 from .supervisor import SortSupervisor
-from .tracking import Detection, InterceptPlanner
+from .tracking import Detection
+from .station import StationPlanner
 from .vision import WristPose, WristProjector
 
 # Illustrative station in mm. Never export these poses to a controller.
@@ -21,6 +25,7 @@ HOME = [-465.0, 0.0, 166.0, 180.0, 0.0, 0.0]
 CASES = (
     "apple",
     "orange",
+    "pair",
     "reverse",
     "estop",
     "camera_loss",
@@ -146,19 +151,16 @@ class WristSensor:
 class Trial:
     period = 0.008
 
-    def __init__(self, case, speed=50.0, on_frame=None):
+    def __init__(self, case, speed=50.0, on_frame=None, *, arm="proxy"):
         if case not in CASES or not math.isfinite(speed) or not 25 <= speed <= 100:
             raise ValueError("unknown case or invalid simulated speed")
-        scene = Path(__file__).with_name("fr5.xml")
-        if case == "round_trip":
-            # A flat-bottomed parcel for testing the two beams independently of grasping.
-            from xml.etree import ElementTree as ET
-
-            root = ET.parse(scene).getroot()
-            root.find(".//geom[@name='fruit']").attrib.update(type="box", size=".03 .03 .03")
-            m = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-        else:
-            m = mj.MjModel.from_xml_path(str(scene))
+        m = station_model(arm=arm, parcel=case == "round_trip", pair=case == "pair")
+        self.solver = (
+            CartesianIK(m, rotation=np.diag([1.0, -1.0, -1.0]), tolerance_m=1e-6)
+            if arm == "v6"
+            else None
+        )
+        self.fingers = [m.geom(name).id for name in ("padL", "padR")]
         if case == "zero_friction":
             # A lower friction value alone can be masked by contact mixing.
             for pad in ("padL", "padR"):
@@ -173,8 +175,12 @@ class Trial:
         self.label = "orange" if case == "orange" else "apple"
         self.sign = -1 if case == "orange" else 1
         self.speed = speed / 1000
-        d.qpos[:6] = d.ctrl[:6] = ik(HOME)
-        d.qpos[10] = -0.145 * self.sign
+        d.qpos[:6] = d.ctrl[:6] = self.joints(HOME, ik(HOME))
+        d.qpos[10] = -0.035 if case == "pair" else -0.145 * self.sign
+        self.items = {self.label: "fruit"}
+        if case == "pair":
+            self.items["orange"] = "second"
+
         if self.label == "orange":
             m.geom("fruit").rgba[:] = [0.98, 0.48, 0.05, 1]
         mj.mj_forward(m, d)
@@ -189,13 +195,15 @@ class Trial:
         self.stopped = self.injected = self.active = False
         self.peak_z = self.max_speed = self.max_error = 0.0
         self.close_error = None
-        self.initial_y = float(d.qpos[10])
         self.travel_mm = 0.0
         self.belt_joint = m.joint("feed").qposadr[0]
-        self.fruit_geom = m.geom("fruit").id
+        self.starts = {name: float(d.body(name).xpos[1]) for name in self.items.values()}
         self.allowed_contacts = {
-            m.geom(name).id for name in ("surface", "padL", "padR", self.label + "_base")
+            m.geom(name).id: {m.geom("surface").id, m.geom(label + "_base").id}
+            for label, name in self.items.items()
         }
+        self.item = "fruit"
+        self.fruit_geom = m.geom(self.item).id
         self.min_limit_margin = math.inf
         self.collisions = set()
         self.cfg = CycleConfig(
@@ -220,12 +228,8 @@ class Trial:
             routes[label] = ([above, [bx, by, 73.0, *HOME[3:]], above, HOME], 1)
         self.supervisor = SortSupervisor(
             self,
-            InterceptPlanner(
-                xmin=-610,
-                xmax=-460,
-                ymin=-300,
-                ymax=300,
-                settle=self.cfg.approach_s + self.cfg.descend_s,
+            StationPlanner(
+                self.cfg, [[1, 0, 0, -535], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], 75, 300
             ),
             self.make_cycle,
             routes,
@@ -235,6 +239,11 @@ class Trial:
         )
 
     def make_cycle(self, label, snapshot):
+        # Only the scoring/feedback layer uses the body associated with the reservation.
+        if label not in self.items or self.supervisor.counts[label]:
+            raise PickCancelled("reserved class unavailable")
+        self.label, self.item = label, self.items[label]
+        self.fruit_geom = self.model.geom(self.item).id
         self.cycle = DynamicPickCycle(
             self,
             self.jaw,
@@ -260,10 +269,17 @@ class Trial:
     def servo_start(self):
         self.active = True
 
+    def joints(self, pose, seed):
+        if self.solver is None:
+            return ik(pose)
+        if list(pose[3:]) != HOME[3:]:
+            raise ValueError("station requires downward TCP")
+        return self.solver.solve(np.asarray(pose[:3]) / 1000, seed, self.data.qpos)
+
     def servo(self, pose):
         if not self.active or self.stopped:
             raise RuntimeError("command after stop")
-        target = ik(pose)
+        target = self.joints(pose, self.data.ctrl[:6])
         lo, hi = self.model.jnt_range[:6].T
         if np.any(target <= lo) or np.any(target >= hi):
             raise PickCancelled("simulated joint limit")
@@ -292,15 +308,15 @@ class Trial:
     def jaw(self, close):
         self.jaw_log.append(close)
         if close:
-            fruit = self.data.body("fruit").xpos * 1000
+            fruit = self.data.body(self.item).xpos * 1000
             self.close_error = round(math.dist(self.pose()[:3], fruit), 3)
-            self.travel_mm = round(abs(fruit[1] - self.initial_y * 1000), 2)
+            self.travel_mm = round(abs(fruit[1] - self.starts[self.item] * 1000), 2)
         elif self.case == "no_release":
             return
         self.data.ctrl[6:8] = 0.023 if close and self.case != "no_grip" else 0.0
 
-    def contacts(self):
-        fruit = self.model.geom("fruit").id
+    def contacts(self, item=None):
+        fruit = self.model.geom(item or self.item).id
         return {
             self.model.geom(int(a if b == fruit else b)).name
             for a, b in self.data.contact.geom
@@ -311,30 +327,29 @@ class Trial:
         if self.case == "grip_fault" and self.cycle.stage == "transfer":
             self.injected = True
             return False
-        forces = {"padL": 0.0, "padR": 0.0}
-        wrench = np.zeros(6)
-        for index, (a, b) in enumerate(self.data.contact.geom):
-            if self.fruit_geom not in (a, b):
-                continue
-            name = self.model.geom(int(b if a == self.fruit_geom else a)).name
-            if name in forces:
-                mj.mj_contactForce(self.model, self.data, index, wrench)
-                forces[name] += float(wrench[0])
+        forces = normal_forces(self.model, self.data, self.fingers, self.fruit_geom)
         if self.cycle.stage == "lift":
-            self.lift_forces = [round(v, 4) for v in forces.values()]
+            self.lift_forces = [round(v, 4) for v in forces]
         return (
-            self.data.body("fruit").xpos[2] > (0.11 if self.cycle.stage == "lift" else 0.045)
-            and min(forces.values()) > 0.05
+            self.data.body(self.item).xpos[2] > (0.11 if self.cycle.stage == "lift" else 0.045)
+            and min(forces) > 0.05
         )
 
     def released(self):
-        delta = self.data.body("fruit").xpos - self.data.body(self.label).xpos
+        return self.in_bin(self.label)
+
+    def in_bin(self, label):
+        name = self.items[label]
+        item = self.data.body(name)
+        delta = item.xpos - self.data.body(label).xpos
+        contacts = self.contacts(name)
+        index = self.model.jnt_dofadr[self.model.body(name).jntadr[0]]
         return bool(
             np.all(np.abs(delta[:2]) < 0.047)
             and 0.027 < delta[2] < 0.038
-            and self.label + "_base" in self.contacts()
-            and not ({"padL", "padR"} & self.contacts())
-            and np.linalg.norm(self.data.qvel[9:12]) < 0.01
+            and label + "_base" in contacts
+            and not ({"padL", "padR"} & contacts)
+            and np.linalg.norm(self.data.qvel[index : index + 3]) < 0.01
         )
 
     def blocked(self, name):
@@ -378,7 +393,7 @@ class Trial:
         mj.mj_step(m, d)
         if not np.isfinite(d.qpos).all() or abs(d.time - now) > 1e-6 or np.any(d.warning.number):
             raise RuntimeError("MuJoCo integration failed")
-        xyz = d.body("fruit").xpos * 1000
+        xyz = d.body(self.item).xpos * 1000
         self.peak_z = max(self.peak_z, float(xyz[2]))
         self.max_speed = max(self.max_speed, float(np.max(np.abs(d.qvel[:6]))))
         lo, hi = m.jnt_range[:6].T
@@ -386,9 +401,12 @@ class Trial:
             self.min_limit_margin, float(min(np.min(d.qpos[:6] - lo), np.min(hi - d.qpos[:6])))
         )
         for a, b in d.contact.geom:
-            other = a if b == self.fruit_geom else b
-            if self.fruit_geom not in (a, b) or other not in self.allowed_contacts:
-                self.collisions.add((int(a), int(b)))
+            obj, other = (a, b) if a in self.allowed_contacts else (b, a)
+            if other in self.allowed_contacts.get(obj, ()):
+                continue
+            if obj == self.fruit_geom and other in self.fingers:
+                continue
+            self.collisions.add((int(a), int(b)))
         if (
             self.steps % 40 == 0
             and self.stage in ("idle", "approach", "descend", "close")
@@ -411,10 +429,14 @@ class Trial:
             if self.belt.direction != old:
                 old = self.belt.direction
                 changes.append(
-                    (old, self.monotonic(), round(float(self.data.body("fruit").xpos[1]) * 1000, 2))
+                    (
+                        old,
+                        self.monotonic(),
+                        round(float(self.data.body(self.item).xpos[1]) * 1000, 2),
+                    )
                 )
         self.sleep(0.35)
-        final_y = float(self.data.body("fruit").xpos[1]) * 1000
+        final_y = float(self.data.body(self.item).xpos[1]) * 1000
         self.stop_system()
         self.sleep(0.15)
         passed = (
@@ -440,9 +462,21 @@ class Trial:
     def run(self):
         if self.case == "round_trip":
             return self.round_trip()
-        self.sleep(0.32)
+        self.picks = []
         try:
-            outcome = self.supervisor.run_one()["status"]
+            for _ in self.items:
+                self.sleep(0.32)
+                outcome = self.supervisor.run_one()["status"]
+                if outcome != "sorted":
+                    break
+                self.picks.append(
+                    dict(
+                        label=self.label,
+                        forces_n=self.lift_forces,
+                        travel_mm=self.travel_mm,
+                        close_gap_mm=self.close_error,
+                    )
+                )
         except PickCancelled as exc:
             outcome = str(exc)
         self.sleep(0.15)
@@ -477,9 +511,8 @@ class Trial:
         else:
             ok = (
                 outcome == "sorted"
-                and self.released()
-                and counts[self.label] == 1
-                and self.jaw_log == [True, False]
+                and all(self.in_bin(key) and counts[key] == 1 for key in self.items)
+                and self.jaw_log == [True, False] * len(self.items)
                 and self.peak_z > 110
                 and self.travel_mm > 0
                 and math.dist(self.pose()[:3], HOME[:3]) < 3
@@ -493,6 +526,7 @@ class Trial:
             speed_mm_s=self.speed * 1000,
             outcome=outcome,
             seconds=self.monotonic(),
+            picks=self.picks,
             visual_hits=self.sensor.frames,
             peak_height_mm=round(self.peak_z, 2),
             peak_joint_rad_s=round(self.max_speed, 3),
@@ -509,6 +543,7 @@ class Trial:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--arm", choices=("v6", "proxy"), default="v6")
     parser.add_argument("--case", choices=CASES, action="append")
     parser.add_argument(
         "--speed", type=float, action="append", help="25–100 mm/s, repeat for a sweep"
@@ -518,12 +553,14 @@ def main():
     if args.report and args.report.suffix.lower() != ".json":
         parser.error("--report requires a JSON filename")
     results = [
-        Trial(case, speed).run() for speed in (args.speed or [50]) for case in (args.case or CASES)
+        Trial(case, speed, arm=args.arm).run()
+        for speed in (args.speed or [50])
+        for case in (args.case or CASES)
     ]
     report = json.dumps(
         {
             "mujoco": mj.__version__,
-            "model": "FR5 proxy",
+            "model": "FR5 " + args.arm,
             "calibrated": False,
             "vision": "640x360 sparse pinhole rays at 8px stride, flat colors and sphere fit",
             "timestep_s": 0.001,

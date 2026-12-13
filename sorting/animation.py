@@ -36,7 +36,15 @@ class SceneRenderer:
         regular = FONT_ROOT / "msyh.ttc"
         bold = FONT_ROOT / "msyhbd.ttc"
         if not regular.exists():
-            regular = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+            candidates = (
+                Path("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"),
+                Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+                Path("/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"),
+                Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+            )
+            regular = next(path for path in candidates if path.exists())
+            bold = regular
+        elif not bold.exists():
             bold = regular
         self.fonts = {size: ImageFont.truetype(str(regular), size) for size in (11, 12, 13, 14, 15, 16, 18, 20, 24)}
         self.bold = {size: ImageFont.truetype(str(bold), size) for size in (14, 16, 18, 20, 24, 28, 32, 40)}

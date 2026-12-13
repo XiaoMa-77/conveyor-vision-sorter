@@ -11,6 +11,8 @@ from .mujoco_sim import Trial
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("outputs/FR5"))
+    parser.add_argument("--arm", choices=("proxy", "v6"), default="v6")
+    parser.add_argument("--case", choices=("pair", "apple", "orange"), action="append")
     args = parser.parse_args()
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -24,11 +26,11 @@ def main():
     )
     stream.send(None)
     try:
-        for name in ["apple", "orange"]:
-            trial = Trial(name, 50)
+        for name in args.case or ["pair"]:
+            trial = Trial(name, 50, arm=args.arm)
             cam = mj.MjvCamera()
             mj.mjv_defaultCamera(cam)
-            cam.azimuth = 37 if name == "apple" else -39
+            cam.azimuth = 37 if name != "orange" else -39
             cam.elevation = -26
             cam.distance = 1.37
             cam.lookat[:] = (-0.32, 0, 0.228)
@@ -38,7 +40,7 @@ def main():
                     renderer.update_scene(t.data, camera=cam)
                     pixels = renderer.render()
                     stream.send(pixels.tobytes())
-                    if t.steps in (2080, 3480, 6600):
+                    if t.steps in (2080, 3480, 6600, 13920, 17520):
                         Image.fromarray(pixels).save(out / f"{name}-{t.steps}.png")
 
                 trial.on_frame = frame

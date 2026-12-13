@@ -1,0 +1,59 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Enabled: true
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 24; 33; 48
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (10 cm)
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 20
+      Color: 102; 123; 151
+      Alpha: 0.38
+    - Class: rviz_default_plugins/RobotModel
+      Name: FR5 feedback
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+        Depth: 1
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Fixtures and planned TCP path
+      Enabled: true
+      Topic:
+        Value: /fr5/workcell
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+        Depth: 2
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.95
+      Focal Point:
+        X: -0.32
+        Y: -0.04
+        Z: 0.31
+      Pitch: 0.53
+      Yaw: -2.36
+      Near Clip Distance: 0.01
+      Target Frame: <Fixed Frame>
+Window Geometry:
+  Width: 1040
+  Height: 760
+  X: 40
+  Y: 65

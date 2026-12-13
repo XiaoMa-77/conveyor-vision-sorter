@@ -1,0 +1,117 @@
+{
+  "ros": "lyrical",
+  "moveit": "2.15.2",
+  "planner": "ompl/RRTConnect",
+  "cases": {
+    "default": {
+      "seed": 7,
+      "count": 5,
+      "static": false,
+      "speed_m_s": 0.025,
+      "simulation_seconds": 32.502,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "warnings": 0,
+      "grip_losses": 0,
+      "missed_picks": 0,
+      "checks": 3260,
+      "plans": 8,
+      "payload_plans": 4,
+      "reversals": 3,
+      "collisions": []
+    },
+    "fast": {
+      "seed": 12,
+      "count": 5,
+      "static": false,
+      "speed_m_s": 0.035,
+      "simulation_seconds": 35.222,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "warnings": 0,
+      "grip_losses": 0,
+      "missed_picks": 0,
+      "checks": 3532,
+      "plans": 8,
+      "payload_plans": 4,
+      "reversals": 6,
+      "collisions": []
+    },
+    "static": {
+      "seed": 7,
+      "count": 2,
+      "static": true,
+      "speed_m_s": 0.025,
+      "simulation_seconds": 16.302,
+      "complete": true,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "warnings": 0,
+      "grip_losses": 0,
+      "missed_picks": 0,
+      "checks": 1636,
+      "plans": 4,
+      "payload_plans": 2,
+      "reversals": 0,
+      "collisions": []
+    },
+    "blocked": {
+      "seed": 7,
+      "count": 5,
+      "static": false,
+      "speed_m_s": 0.025,
+      "simulation_seconds": 2.72,
+      "complete": false,
+      "sorted": {
+        "apple": 0,
+        "orange": 0
+      },
+      "warnings": 0,
+      "grip_losses": 0,
+      "missed_picks": 0,
+      "checks": 273,
+      "plans": 0,
+      "payload_plans": 0,
+      "reversals": 0,
+      "collisions": [
+        {
+          "context": "transfer goal",
+          "contacts": [
+            [
+              "test_barrier",
+              "finger_0"
+            ],
+            [
+              "test_barrier",
+              "finger_1"
+            ],
+            [
+              "forearm_link",
+              "test_barrier"
+            ],
+            [
+              "test_barrier",
+              "fruit_in_grip"
+            ],
+            [
+              "test_barrier",
+              "palm"
+            ],
+            [
+              "wrist3_link",
+              "test_barrier"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

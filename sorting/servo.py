@@ -62,7 +62,7 @@ class DynamicPickCycle:
     def __init__(self, arm: FairinoArm, jaw: Callable[[bool], None],
                  snapshot: Callable[[], Snapshot], config: CycleConfig,
                  verify_grip: Callable[[], bool], verify_release: Callable[[], bool],
-                 *, clock=time, executor=None):
+                 *, clock=time, executor=None, verify_close=None):
         self.clock = clock
         self.arm, self.jaw, self.snapshot, self.cfg = arm, jaw, snapshot, config
         self.verify_grip, self.verify_release = verify_grip, verify_release
@@ -75,7 +75,9 @@ class DynamicPickCycle:
         if (not 0 <= config.command_lead_s <= config.max_frame_age_s
                 or any(a >= b for a, b in zip(config.workspace_min, config.workspace_max))):
             raise ValueError("invalid command lead or workspace")
+        self.verify_close = verify_close
         self._cancelled = threading.Event()
+        self._jaw_pending = None
         self.stage = "idle"
         self.carrying = False
         if not math.isclose(math.sqrt(sum(v*v for v in config.approach_vector)), 1.0,
@@ -118,7 +120,8 @@ class DynamicPickCycle:
                     or self.stage != ("close" if value else "release")):
                 raise PickCancelled("jaw command expired before dispatch")
             return self.jaw(value)
-        return self.pool.submit(dispatch, close)
+        self._jaw_pending = self.pool.submit(dispatch, close)
+        return self._jaw_pending
 
     def _fruit_pose(self, context: Snapshot, clearance: float) -> list[float]:
         track = context.track
@@ -135,6 +138,10 @@ class DynamicPickCycle:
         due = start
         while True:
             now = self.clock.monotonic()
+            if self._jaw_pending is not None and self._jaw_pending.done():
+                if self._jaw_pending.result() is False:
+                    raise PickCancelled("gripper command rejected")
+                self._jaw_pending = None
             if self._cancelled.is_set():
                 raise PickCancelled("cycle closed or cancelled")
             if now-due > self.cfg.max_late_s:
@@ -223,6 +230,8 @@ class DynamicPickCycle:
                 raise PickCancelled("gripper command exceeded calibrated close time")
             if jaw_job.result() is False:
                 raise PickCancelled("gripper rejected close")
+            if self.verify_close is not None and self.verify_close() is not True:
+                raise PickCancelled("gripper did not confirm contact before lift")
             context = self._check(require_track=True)
             self.stage = "lift"
             grasp_pose = self.last_pose.copy()
@@ -242,7 +251,13 @@ class DynamicPickCycle:
             # Once lifted clear, conveyor reversal can occur during transport.
             for index, waypoint in enumerate(box_waypoints):
                 self.stage = "transfer" if index <= release_index else "return"
-                self._to_fixed(waypoint, self.cfg.transfer_s, allow_reversal=True)
+                seconds = self.cfg.transfer_s
+                if index == 0:
+                    # The end of the moving lift is only known now. The first
+                    # fixed transfer is untimed; keep its smoothstep peak below the cap.
+                    distance = math.dist(self.last_pose[:3], waypoint[:3])
+                    seconds = max(seconds, 1.5 * distance / self.cfg.max_tcp_speed_mm_s)
+                self._to_fixed(waypoint, seconds, allow_reversal=True)
                 if index <= release_index and self.verify_grip() is not True:
                     raise PickCancelled("grip lost in transfer")
                 if index == release_index:

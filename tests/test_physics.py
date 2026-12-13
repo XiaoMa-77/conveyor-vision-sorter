@@ -13,7 +13,7 @@ class PhysicsTests(unittest.TestCase):
                 self.assertEqual(trial.model.neq, 0)
                 result = trial.run()
                 self.assertTrue(result["passed"], result)
-                if case in ("apple", "orange"):
+                if case in ("apple", "orange", "pair"):
                     self.assertGreater(result["visual_hits"], 4)
                     self.assertTrue(trial.released())
                 elif case == "round_trip":
@@ -33,6 +33,23 @@ class PhysicsTests(unittest.TestCase):
             np.testing.assert_allclose(
                 t.data.body("flange").xmat.reshape(3, 3), np.diag([1, -1, -1]), atol=1e-6
             )
+
+    def test_v6_combined_station(self):
+        from sorting.fr5_sim import SCENE
+        from sorting.mujoco_sim import Trial
+
+        if not SCENE.exists():
+            self.skipTest("run scripts/prepare_fr5.py")
+        t = Trial("pair", 100, arm="v6")
+        self.assertEqual(t.model.neq, 0)
+        self.assertEqual(t.model.nmesh, 7)
+        self.assertIsNotNone(t.solver)
+        result = t.run()
+        self.assertTrue(result["passed"], result)
+        self.assertEqual(result["counts"], {"apple": 1, "orange": 1})
+        self.assertEqual(len(result["picks"]), 2)
+        for pick in result["picks"]:
+            self.assertGreater(min(pick["forces_n"]), 0)
 
     def test_detection_uses_visible_colors_not_declared_class(self):
         from sorting.mujoco_sim import Trial

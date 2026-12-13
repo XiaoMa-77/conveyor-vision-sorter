@@ -25,7 +25,8 @@
   </default>
   <worldbody>
     <light directional="true" pos="-.6 -.4 1.6" dir=".15 .25 -1" diffuse=".40 .41 .42"/>
-    <geom name="floor" type="plane" size="0 0 .1" pos="0 0 -.05" rgba=".60 .65 .72 1"/>
+    <geom name="floor" type="plane" size="0 0 .1" pos="0 0 -.14" rgba=".28 .33 .40 1"/>
+    <geom name="bench" type="box" pos="-.284 0 -.095" size=".466 .515 .045" rgba=".68 .72 .76 1"/>
     <geom name="pedestal" type="cylinder" size=".082 .025" pos="0 0 -.025"/>
     <geom name="support" type="box" pos="-.535 0 -.048" size=".108 .42 .0015" rgba=".62 .69 .73 1"/>
     <geom name="rail1" type="box" pos="-.647 0 -.020" size=".006 .42 .023" rgba=".7 .77 .81 1"/>
@@ -54,11 +55,20 @@
                 <joint name="j6" axis="0 0 1" range="-3.0543 3.0543"/>
                 <geom fromto="0 0 0 0 0 .100" mass=".36"/>
                 <body name="flange" pos="0 0 .100" gravcomp="1">
+                  <!-- Adapter mass included in housing. -->
+                  <geom name="adapter" type="cylinder" size=".035 .026" pos="0 0 .026"
+                        mass="0" rgba=".54 .58 .60 1"/>
+                  <geom name="collar" type="cylinder" size=".038 .004" pos="0 0 .045"
+                        mass="0" rgba=".95 .38 .07 1"/>
                   <geom name="housing" type="box" size=".059 .034 .050" pos="0 0 .102"
                         mass=".62" rgba=".19 .21 .23 1"/>
                   <geom name="bracket" type="box" pos="0 .067 .052" size=".026 .034 .005" mass=".04"/>
                   <geom name="camera" type="box" size=".047 .014 .015" pos="0 .110 .05"
                         mass=".1" rgba=".21 .35 .48 1"/>
+                  <geom type="cylinder" size=".009 .001" pos="-.031 .11 .0648"
+                        mass="0" rgba=".05 .07 .09 1" contype="0" conaffinity="0"/>
+                  <geom type="cylinder" size=".009 .001" pos=".031 .11 .0648"
+                        mass="0" rgba=".05 .07 .09 1" contype="0" conaffinity="0"/>
                   <site name="optical" pos="0 .110 .066" euler=".26 0 0" size=".001" rgba="0 0 0 0"/>
                   <site name="tcp" pos="0 0 .230" size=".002"/>
                   <geom name="jaw_guide" type="box" pos="0 0 .158" size=".062 .026 .007" mass=".05" rgba=".7 .75 .78 1"/>

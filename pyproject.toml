@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conveyor-vision-sorter"
-version = "0.5.0"
+version = "0.6.0"
 description = "Offline Python simulation of bidirectional conveyor fruit sorting with dynamic target interception."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,6 +25,8 @@ vision = ["numpy>=1.24", "opencv-python>=4.8", "ultralytics>=8.3",
 [project.scripts]
 conveyor-sorter = "sorting.animation:main"
 conveyor-sorter-sim = "sorting.simulation:main"
+fr5-station = "sorting.mujoco_sim:main"
+fr5-preflight = "sorting.preflight:main"
 
 [project.urls]
 Repository = "https://github.com/XiaoMa-77/conveyor-vision-sorter"

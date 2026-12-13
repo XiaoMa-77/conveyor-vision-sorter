@@ -1,0 +1,344 @@
+{
+  "scope": "Synthetic observations + kinematic conveyor + assisted weld grasp; not real-robot performance",
+  "criteria": "complete, no numerical warnings, no missed grasps, no IK failures, robot penetration <0.5mm",
+  "total": 16,
+  "passed": 16,
+  "scenarios": [
+    {
+      "seed": 3,
+      "count": 2,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 18.062,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 0,
+      "max_grasp_error_mm": 0.834
+    },
+    {
+      "seed": 3,
+      "count": 2,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 18.262,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 1,
+      "max_grasp_error_mm": 1.111
+    },
+    {
+      "seed": 3,
+      "count": 5,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 36.022,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 3,
+      "max_grasp_error_mm": 1.343
+    },
+    {
+      "seed": 3,
+      "count": 5,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 38.242,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 4,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 8,
+      "max_grasp_error_mm": 1.636
+    },
+    {
+      "seed": 7,
+      "count": 2,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 18.122,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 0,
+      "max_grasp_error_mm": 0.969
+    },
+    {
+      "seed": 7,
+      "count": 2,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 22.102,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 1,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 2,
+      "max_grasp_error_mm": 1.309
+    },
+    {
+      "seed": 7,
+      "count": 5,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 42.282,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 2,
+      "max_grasp_error_mm": 1.228
+    },
+    {
+      "seed": 7,
+      "count": 5,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 36.102,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 2,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 6,
+      "max_grasp_error_mm": 1.657
+    },
+    {
+      "seed": 12,
+      "count": 2,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 17.742,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 0,
+      "max_grasp_error_mm": 1.071
+    },
+    {
+      "seed": 12,
+      "count": 2,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 18.142,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 2,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 1,
+      "max_grasp_error_mm": 1.522
+    },
+    {
+      "seed": 12,
+      "count": 5,
+      "speed_m_s": 0.015,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 39.522,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 4,
+      "max_grasp_error_mm": 1.211
+    },
+    {
+      "seed": 12,
+      "count": 5,
+      "speed_m_s": 0.045,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 39.142,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 4,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 8,
+      "max_grasp_error_mm": 1.477
+    },
+    {
+      "seed": 7,
+      "count": 5,
+      "speed_m_s": 0.025,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 42.542,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 2,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 5,
+      "max_grasp_error_mm": 1.418
+    },
+    {
+      "seed": 7,
+      "count": 6,
+      "speed_m_s": 0.025,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 36.822,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 2,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 4,
+      "max_grasp_error_mm": 1.211
+    },
+    {
+      "seed": 12,
+      "count": 6,
+      "speed_m_s": 0.05,
+      "static": false,
+      "passed": true,
+      "simulation_seconds": 45.182,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "cancelled_picks": 0,
+      "approach_replans": 8,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 12,
+      "max_grasp_error_mm": 1.741
+    },
+    {
+      "seed": 7,
+      "count": 2,
+      "speed_m_s": 0.025,
+      "static": true,
+      "passed": true,
+      "simulation_seconds": 17.962,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 0,
+      "cancelled_picks": 0,
+      "approach_replans": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "max_robot_penetration_mm": 0.0,
+      "warnings": 0,
+      "reversals": 0,
+      "max_grasp_error_mm": 1.062
+    }
+  ]
+}

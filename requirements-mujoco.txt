@@ -1,0 +1,2 @@
+# Stage-one FR5 simulation, independent of the vision/ROS2 dependencies.
+mujoco==3.17.0

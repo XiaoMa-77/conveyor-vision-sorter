@@ -28,6 +28,7 @@ Thumbs.db
 *.key
 /models/
 *.log
+/MUJOCO_LOG.TXT
 
 # Deployment artifacts and locally generated benchmark reports
 *.onnx

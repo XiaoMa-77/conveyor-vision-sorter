@@ -1,34 +1,48 @@
 # Conveyor Vision Sorter
 
-**面向双向传送带的 Python 动态水果分拣仿真与完整动画演示。**
+**基于视觉跟踪与法奥 FR5 机械臂的双向传送带动态分拣系统**
 
-Conveyor Vision Sorter demonstrates moving-target tracking, predictive interception, infrared-triggered conveyor reversal, and class-specific robotic pick-and-place in a fully offline scene.
+v0.6.0 · MuJoCo 接触仿真 · 腕部 RGB-D · 树莓派双端红外 · 实机接口待现场联调
 
-**v0.5.0 · 支持离线接触仿真与只读检查，尚未完成真机动态分拣验收。**
+![FR5 V6 抓取运动中的苹果，橙子继续在带面运动](docs/fr5-simulation.png)
+
+[查看双目标分拣视频](docs/fr5-contact.mp4) · [逐项验收结果](docs/fr5-station-report.json) · [配置与联调边界](docs/station.md) · [中文学习手册](docs/LEARNING_GUIDE_ZH.md)
 
 ## FR5 接触仿真
 
-![MuJoCo 中双指夹持苹果并抬离传送带](docs/fr5-simulation.png)
+默认三维工位使用标准 FR5 V6 的官方连杆模型、数值逆解、双指接触和摩擦输送。苹果和橙子同时在传送带上运动。腕部相机观测可见表面，跟踪器估计位移，机械臂在移动中闭爪、抬升、分类入箱并回到待机位。每次抓取都检查两侧指垫的法向力和最终落箱情况。
 
-[物理仿真视频](docs/fr5-contact.mp4) · [72 个场景的逐项结果](docs/mujoco-report.json) · [模型假设和现场核对表](docs/station.md)
-
-在仓库根目录用 Python 3.12 运行以下命令。第一条安装依赖，第二条只跑一次正向动态抓取，第三条导出正向和反向抓取视频。
+在仓库根目录使用 Python 3.12。准备脚本下载固定版本的法奥模型到本地 `.runtime/fr5`，无需连接机器人。
 
 ```powershell
 python -m pip install -e ".[animation,physics]"
-python -m sorting.mujoco_sim --case apple --speed 50
-python -m sorting.render_mujoco
+python scripts/prepare_fr5.py
+python -m sorting.mujoco_sim --case pair --speed 50
+python -m sorting.render_mujoco --case pair
 ```
 
-腕部相机用稀疏射线观测可见表面。跟踪器估计运动，执行器驱动六轴模型和两根滑动夹指。只有双指接触、完成抬升、落入对应箱并稳定、机械臂复位后，程序才记录一次成功。将指垫摩擦设为零后，六档带速下的物体都留在带面，成功计数均为零。
+视频写入 `outputs/FR5/FR5-MuJoCo.mp4`。无外部模型时可显式运行 `python -m sorting.mujoco_sim --arm proxy --case pair`。选择 V6 后若资产缺失或校验失败，程序会报错退出。
 
-| 验证内容 | 结果 | 验收条件 |
+| 测试内容 | 结果 | 判断依据 |
 |---|---:|---|
-| 正向苹果、反向橙子 | 12/12 | 已入箱且复位 |
-| 平底物体触发两端红外 | 6/6 | 两次换向均经过断开间隔，最终停带 |
-| 九种故障或异常条件 | 54/54 | 中止任务，未误计成功，等待恢复 |
+| 正向苹果、反向橙子、双目标连续分拣 | 18/18 场景，共 24 次入箱 | 接触抬升、对应箱稳定、复位 |
+| 平底物体双端往返 | 6/6 | 两次切换方向均经过断开间隔，最终停带 |
+| 九种异常与对照条件 | 54/54 | 中止、不计成功、等待恢复 |
 
-这些结果来自单物体、简化工位和指定的仿真材料。多目标调度使用下面的二维演示单独验证。
+测试带速为 25、40、50、60、75、100 mm/s。腕部仿真用稀疏射线、材质色与球面拟合，每类最多一个球。指爪几何、带速、工作台和相机参数仍是假设。以上结果未验证真机精度、碰撞防护或生产节拍。
+
+## 选择运行入口
+
+| 用途 | 入口 | 范围 |
+|---|---|---|
+| 腕部相机和运动抓取 | `python -m sorting.mujoco_sim --case pair` | 主工位，六轴、双指、动态带面和双端红外 |
+| 多目标 RGB 对照 | `python -m sorting.fr5_sorting --vision rgb --grasp-mode contact --headless` | 固定外部相机，带上物体按运动学输送 |
+| YOLO、ROS 2、MoveIt 2 | [学习手册](docs/LEARNING_GUIDE_ZH.md) | 固定相机研究场景，需单独准备权重和运行环境 |
+| 参数清单 | `python -m sorting.preflight --config config.example.json` | 本地离线检查，示例含空值，预期返回 2 |
+| 现场设备适配 | [SiteStation 与 SiteIO](docs/station.md#工位控制接口) | 接收现场同步位姿、控制许可、夹爪与料箱反馈 |
+| 全带多目标教学 | `python main.py` | 二维交互演示 |
+
+[PR #1](https://github.com/XiaoMa-77/conveyor-vision-sorter/pull/1) 由 [fengrirui0512-cpu](https://github.com/fengrirui0512-cpu) 贡献。三维主工位复用了其官方模型转换、数值逆解和接触力计算。保留[原始模型说明](docs/FR5_MUJOCO.md)、[夹爪实验](docs/FR5_CONTACT_GRASP.md)、[16 组辅助夹持基线](docs/fr5_acceptance.json)、[YOLO](docs/fr5_yolo_results.json)、[ROS 2](docs/fr5_ros2_results.json)、[MoveIt](docs/fr5_moveit_results.json) 和[开发记录](docs/FR5_WORKLOG.md)供复现。固定相机 CLI 默认使用 `contact`，复现辅助夹持需指定 `--grasp-mode assisted`。
 
 ## 二维交互演示
 
@@ -291,6 +305,7 @@ Copy-Item -LiteralPath config.example.json -Destination config.json
 |---|---|
 | `robot` | 主机、HTTP 服务、内部控制器地址、SDK 路径、工具号与用户坐标号 |
 | `conveyor` | TCP 地址、端口、GPIO 配置及互锁/消抖/心跳参数 |
+| `motion` | 经现场验证的接近方向、时序、速度上限、边界余量和两条放置路线 |
 | `gripper` | 夹爪型号、开口、负载、工具变换和反馈验证 |
 | `vision` | 模型路径、相机内外参、安装方式和 RGB-D 时间条件 |
 | `calibration` | 分类箱位、待机位、抓取偏移、工作空间、夹爪时间与验证标记 |
@@ -312,6 +327,8 @@ conveyor-vision-sorter/
 ├── sorting/
 │   ├── __init__.py
 │   ├── animation.py
+│   ├── station.py                  # 工位控制接口与拦截规划
+│   ├── station_scene.py            # 官方 FR5 与腕部工位组装
 │   ├── mujoco_sim.py               # 六轴动力学与接触验收
 │   ├── fr5.xml                      # 简化工位和工具
 │   ├── render_mujoco.py
@@ -351,7 +368,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q sorting tests main.py
 ```
 
-当前包含 **97 项测试**。安装 `animation` 和 `physics` 可运行完整套件，缺少可选依赖时会跳过相应测试。
+安装 `animation` 与 `physics` 后可执行离线测试。已准备 V6 资产并具备 OpenGL 环境时，设置 `FR5_RGB_TEST=1` 可启用 RGB 成像测试。ROS 2、MoveIt 2 和训练权重相关用例有独立的运行条件，跳过项不计入通过项。
 
 - 红外消抖、迎面端点换向、正反输出互锁、停止后反向启动互锁，以及目的端遮挡时禁止启动。
 - 普通停止、急停保持、双端遮挡、长时间遮挡和心跳丢失。

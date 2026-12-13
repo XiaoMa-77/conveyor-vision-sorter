@@ -1,0 +1,141 @@
+{
+  "dataset": {
+    "train": {
+      "images": 718,
+      "empty": 67,
+      "orange": 540,
+      "apple": 572,
+      "other": 697,
+      "seeds": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115
+      ]
+    },
+    "val": {
+      "images": 182,
+      "empty": 15,
+      "orange": 76,
+      "apple": 175,
+      "other": 144,
+      "seeds": [
+        200,
+        201,
+        202,
+        203
+      ]
+    },
+    "test": {
+      "images": 183,
+      "empty": 16,
+      "apple": 168,
+      "orange": 83,
+      "other": 143,
+      "seeds": [
+        300,
+        301,
+        302,
+        303
+      ]
+    }
+  },
+  "training": {
+    "model": "YOLO11n",
+    "epochs": 20,
+    "batch": 16,
+    "imgsz": 416,
+    "seed": 42,
+    "torch": "2.9.0+cu128",
+    "ultralytics": "8.3.230",
+    "sha256": "f9da70ca27a6541bae83b8680402de3753367834e84cccd938e937a19d1e6a22"
+  },
+  "test": {
+    "precision": 0.9754971368098103,
+    "recall": 0.9863356041756705,
+    "map50": 0.988423545135901,
+    "map50_95": 0.9689276393939619,
+    "ap50_95": {
+      "apple": 0.9770005813290714,
+      "orange": 0.9474515940604246,
+      "other": 0.9823307427923892
+    }
+  },
+  "sorting": [
+    {
+      "seed": 7,
+      "speed_m_s": 0.025,
+      "count": 5,
+      "static": false,
+      "grasp_mode": "contact",
+      "vision": "yolo",
+      "simulation_seconds": 42.562,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "missed_picks": 0,
+      "warnings": 0,
+      "grip_losses": 0,
+      "reversals": 5,
+      "other_on_belt": 1,
+      "frames": 1065
+    },
+    {
+      "seed": 12,
+      "speed_m_s": 0.035,
+      "count": 5,
+      "static": false,
+      "grasp_mode": "contact",
+      "vision": "yolo",
+      "simulation_seconds": 36.322,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "missed_picks": 0,
+      "warnings": 0,
+      "grip_losses": 0,
+      "reversals": 6,
+      "other_on_belt": 1,
+      "frames": 909
+    },
+    {
+      "seed": 7,
+      "speed_m_s": 0.025,
+      "count": 2,
+      "static": true,
+      "grasp_mode": "contact",
+      "vision": "yolo",
+      "simulation_seconds": 17.962,
+      "complete": true,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 0,
+      "missed_picks": 0,
+      "warnings": 0,
+      "grip_losses": 0,
+      "reversals": 0,
+      "other_on_belt": 0,
+      "frames": 450
+    }
+  ]
+}

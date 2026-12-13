@@ -1,0 +1,122 @@
+{
+  "ros_distro": "lyrical",
+  "ros_python": "3.14",
+  "inference_python": "3.11",
+  "weights": "fr5-yolo11n.pt",
+  "cases": [
+    {
+      "seed": 7,
+      "count": 5,
+      "speed_m_s": 0.025,
+      "static": false,
+      "grasp_mode": "contact",
+      "vision": "ros2-yolo",
+      "camera_metrics": {
+        "frames": 1065,
+        "processed": 1054,
+        "detections": {
+          "orange": 1127,
+          "other": 1054,
+          "apple": 521
+        },
+        "ros_replies": {
+          "scene": 1065,
+          "planning_request": 317,
+          "observations": 1054,
+          "tcp_target": 1754
+        },
+        "device": "0"
+      },
+      "simulation_seconds": 42.562,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "grip_losses": 0,
+      "warnings": 0,
+      "reversals": 5,
+      "other_states": [
+        "belt"
+      ]
+    },
+    {
+      "seed": 12,
+      "count": 5,
+      "speed_m_s": 0.035,
+      "static": false,
+      "grasp_mode": "contact",
+      "vision": "ros2-yolo",
+      "camera_metrics": {
+        "frames": 909,
+        "processed": 896,
+        "detections": {
+          "apple": 739,
+          "orange": 726,
+          "other": 896
+        },
+        "ros_replies": {
+          "scene": 909,
+          "planning_request": 16,
+          "observations": 896,
+          "tcp_target": 1743
+        },
+        "device": "0"
+      },
+      "simulation_seconds": 36.322,
+      "complete": true,
+      "sorted": {
+        "apple": 2,
+        "orange": 2
+      },
+      "moving_pick_count": 4,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "grip_losses": 0,
+      "warnings": 0,
+      "reversals": 6,
+      "other_states": [
+        "belt"
+      ]
+    },
+    {
+      "seed": 7,
+      "count": 2,
+      "speed_m_s": 0.025,
+      "static": true,
+      "grasp_mode": "contact",
+      "vision": "ros2-yolo",
+      "camera_metrics": {
+        "frames": 450,
+        "processed": 449,
+        "detections": {
+          "orange": 252,
+          "apple": 28
+        },
+        "ros_replies": {
+          "scene": 450,
+          "planning_request": 12,
+          "observations": 449,
+          "tcp_target": 858
+        },
+        "device": "0"
+      },
+      "simulation_seconds": 17.962,
+      "complete": true,
+      "sorted": {
+        "apple": 1,
+        "orange": 1
+      },
+      "moving_pick_count": 0,
+      "missed_picks": 0,
+      "ik_failures": 0,
+      "grip_losses": 0,
+      "warnings": 0,
+      "reversals": 0,
+      "other_states": []
+    }
+  ]
+}

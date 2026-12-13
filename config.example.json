@@ -67,5 +67,31 @@
     "opening_mm": null,
     "payload_kg": null,
     "feedback_verified": false
+  },
+  "motion": {
+    "approach_vector": null,
+    "clearance_mm": null,
+    "tcp_workspace_mm": null,
+    "approach_s": null,
+    "descend_s": null,
+    "lift_s": null,
+    "transfer_s": null,
+    "release_s": null,
+    "max_tcp_speed_mm_s": null,
+    "max_late_s": null,
+    "command_lead_s": null,
+    "max_belt_age_s": null,
+    "feedback_age_s": null,
+    "side_margin_mm": null,
+    "end_margin_mm": null,
+    "home_tolerance_mm": null,
+    "apple_route": {
+      "waypoints": null,
+      "release_index": null
+    },
+    "orange_route": {
+      "waypoints": null,
+      "release_index": null
+    }
   }
 }
